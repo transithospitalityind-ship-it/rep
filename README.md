@@ -1,67 +1,55 @@
 # TRANSIT Constellation — Monorepo
 
-The TRANSIT constellation is a monorepo of five independent Next.js (App Router,
-React 19, TypeScript) applications. One central gateway owns the global house and
-its two divisions; four regional houses — Europe, India, Asia-Pacific and the
-Indian corporate identity gateway — are separate, independently deployable apps
-that each serve their own production domain. Shared brand substance lives in the
-`@transit/brand` workspace package.
+Five independent Next.js 16 / React 19 applications, one per production domain,
+plus the shared brand package and the standalone enquiry service.
 
-## Tree
+| App | Path | Domain | Routes |
+|---|---|---|---|
+| `apps/constellation` | central gateway | transithospitality.com | `/`, `/house`, `/engineering` |
+| `apps/eu` | Europe | transithospitality.eu | `/`, `/partnerships` |
+| `apps/asia` | Asia-Pacific | transithospitality.asia | `/`, `/partnerships` |
+| `apps/in` | India | transithospitality.in | `/`, `/regions`, `/enquiries` |
+| `apps/co-in` | India identity gateway | transithospitality.co.in | `/` |
 
-```
-monorepo/
-├── apps/
-│   ├── constellation/   Central gateway — /, /house, /engineering
-│   ├── eu/              TRANSIT Europe — /, /partnerships, /api/enquiry
-│   ├── asia/            TRANSIT Asia-Pacific — /, /partnerships, /api/enquiry
-│   ├── in/              TRANSIT India — /, /regions, /enquiries, /api/enquiry
-│   └── co-in/           Identity gateway — /
-├── packages/
-│   └── brand/           @transit/brand — the shared brand DNA module
-├── docs/
-│   └── spec/            The five master blueprint specification documents
-├── package.json         npm workspaces root
-└── README.md
-```
+The central directory links the four regional houses to their production
+domains (external links). Each regional app serves its own domain at `/` — no
+route prefixes, no host-based rewrites. See `docs/MIGRATION.md` for the
+complete source-to-destination migration map and the design-preservation rules.
 
-## Apps
-
-| App           | Package name           | Production domain        |
-| ------------- | ---------------------- | ------------------------ |
-| constellation | @transit/constellation | transithospitality.com   |
-| eu            | @transit/eu            | transithospitality.eu    |
-| asia          | @transit/asia          | transithospitality.asia  |
-| in            | @transit/in            | transithospitality.in    |
-| co-in         | @transit/co-in         | transithospitality.co.in |
-
-## Commands
+## Develop
 
 ```bash
-npm install                          # install all workspaces
-npm run build -w @transit/eu         # build one app
-npm run start -w @transit/eu         # serve one app's production build
-npm run build                        # build every workspace
+npm install
+npm run dev:in              # one app, with hot reload
+npm run dev:enquiry-api     # the standalone enquiry service (localhost:8787)
 ```
 
-Each app also runs standalone in development with `npm run dev` from its own
-directory.
+## Build independently
 
-## The brand package
+Every app builds on its own:
 
-`packages/brand` publishes `@transit/brand` — BRAND facts, the four pillars, the
-six operating pillars and the Wordmark. Every app imports brand substance only
-from this package (`import { BRAND } from '@transit/brand'`) and renders it in
-its own visual physics. Substance never changes; presentation is owned per app.
+```bash
+npm run build:constellation
+npm run build:eu
+npm run build:asia
+npm run build:in
+npm run build:co-in
+```
 
-## Enquiry API
+Each build emits `.next/standalone` (self-contained server bundle) plus the
+regular `next start` output.
 
-The eu, asia and in apps each bundle their own `/api/enquiry` route (server-side
-validation, honeypot, timing and rate-limit protection). Accepted submissions
-append one JSON line per enquiry to `<app cwd>/data/enquiries.jsonl`. Durable
-production storage attaches at deployment — the endpoint never invents a backend.
+## Enquiry forms
+
+The eu / asia / in forms post to `${NEXT_PUBLIC_ENQUIRY_API_URL}/api/enquiry`
+when that variable is set (the standalone service under `services/enquiry-api`),
+and to the app's own secured same-origin `/api/enquiry` route otherwise —
+identical validation, consent, honeypot, rate limiting, reference numbers and
+JSONL persistence either way. Set the variable per app in `.env.local` (see
+each app's `.env.example`).
 
 ## Design freeze
 
-The designs of all five apps are frozen. Any change to palette, typography,
-spacing, copy or markup requires explicit approval before it is made.
+The visual designs of all five houses are frozen. Architectural separation,
+import fixes, route corrections and deployment configuration are permitted;
+palette, type, spacing, copy and markup changes require explicit approval.

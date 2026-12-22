@@ -4,7 +4,8 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "services/*"
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
@@ -13,6 +14,16 @@
     "build:asia": "npm run build -w @transit/asia",
     "build:in": "npm run build -w @transit/in",
     "build:co-in": "npm run build -w @transit/co-in",
-    "start": "npm run start -w @transit/constellation"
+    "build:enquiry-api": "npm run build -w @transit/enquiry-api --if-present",
+    "dev:constellation": "npm run dev -w @transit/constellation",
+    "dev:eu": "npm run dev -w @transit/eu",
+    "dev:asia": "npm run dev -w @transit/asia",
+    "dev:in": "npm run dev -w @transit/in",
+    "dev:co-in": "npm run dev -w @transit/co-in",
+    "dev:enquiry-api": "npm run dev -w @transit/enquiry-api",
+    "start:enquiry-api": "npm run start -w @transit/enquiry-api"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }

@@ -5,25 +5,22 @@ node_modules/
 .next/
 /out
 
-# local enquiry storage (each app writes data/enquiries.jsonl at runtime)
+# runtime data (enquiry fallback persistence, per app / per service)
 data/
 
-# env files
-.env*
-!.env.example
+# env files — never commit secrets
+.env
+.env.local
+.env.*.local
 
-# typescript incremental builds
+# typescript
 *.tsbuildinfo
 
 # misc
 .DS_Store
 *.pem
 
-# logs
+# debug logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-# zcode site artifacts
-.zcode-site/
-.zcode-site.json
