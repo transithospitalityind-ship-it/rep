@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next';
 
 /**
- * TRANSIT India Identity Gateway robots — allow all public pages, keep the enquiry API and
- * preview internals out of indexes. Served from the independent
- * TRANSIT India Identity Gateway deployment with its own sitemap.
+ * TRANSIT — the India identity gateway robots — allow all public pages, keep the enquiry API and
+ * preview internals out of indexes. Mirrors the constellation pattern
+ * with this deployment's own host (see the master plan, deployment chapter).
  */
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 
 /**
- * TRANSIT India Identity Gateway sitemap — the routes of www.transithospitality.co.in, published by the
- * independent TRANSIT India Identity Gateway deployment.
+ * TRANSIT — the India identity gateway sitemap — the production canonical URLs of www.transithospitality.co.in, published by
+ * this app's own deployment (see the master plan, deployment chapter).
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
