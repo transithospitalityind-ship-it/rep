@@ -1,29 +1,29 @@
 # dependencies
-/node_modules
+node_modules/
 
 # next.js build output
-/.next
+.next/
 /out
 
-# production
-/build
+# local enquiry storage (each app writes data/enquiries.jsonl at runtime)
+data/
+
+# env files
+.env*
+!.env.example
+
+# typescript incremental builds
+*.tsbuildinfo
 
 # misc
 .DS_Store
 *.pem
 
-# debug logs
+# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# env files — never commit secrets
-.env*
-!.env.example
-
-# typescript
-*.tsbuildinfo
-
-# zcode sites deployment stage + link
-/.zcode-site
+# zcode site artifacts
+.zcode-site/
 .zcode-site.json

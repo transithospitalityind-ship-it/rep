@@ -2,20 +2,17 @@
   "name": "transit-constellation",
   "version": "1.0.0",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
-  },
-  "dependencies": {
-    "next": "^16.0.7",
-    "react": "^19.2.1",
-    "react-dom": "^19.2.1"
-  },
-  "devDependencies": {
-    "@types/node": "^24.10.1",
-    "@types/react": "^19.2.5",
-    "@types/react-dom": "^19.2.3",
-    "typescript": "^5.9.3"
+    "build": "npm run build --workspaces --if-present",
+    "build:constellation": "npm run build -w @transit/constellation",
+    "build:eu": "npm run build -w @transit/eu",
+    "build:asia": "npm run build -w @transit/asia",
+    "build:in": "npm run build -w @transit/in",
+    "build:co-in": "npm run build -w @transit/co-in",
+    "start": "npm run start -w @transit/constellation"
   }
 }
