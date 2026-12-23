@@ -1,43 +1,56 @@
-# TRANSIT Constellation — Monorepo
+# TRANSIT Hospitality — Site Sources
 
-Five independent Next.js 16 / React 19 applications, one per production domain,
-plus the shared brand package and the standalone enquiry service.
+Five **fully standalone Next.js 16 / React 19 projects**, one per production
+domain, plus the standalone enquiry API service. There is no root project, no
+npm workspaces, no shared packages — each folder below is a complete,
+self-contained project you can run and deploy **individually, one by one**.
 
-| App | Path | Domain | Routes |
+| Project | Folder | Domain | Routes |
 |---|---|---|---|
-| `apps/constellation` | central gateway | transithospitality.com | `/`, `/house`, `/engineering` |
-| `apps/eu` | Europe | transithospitality.eu | `/`, `/partnerships` |
-| `apps/asia` | Asia-Pacific | transithospitality.asia | `/`, `/partnerships` |
-| `apps/in` | India | transithospitality.in | `/`, `/regions`, `/enquiries` |
-| `apps/co-in` | India identity gateway | transithospitality.co.in | `/` |
+| Central gateway | `apps/constellation` | transithospitality.com | `/`, `/house`, `/engineering` |
+| Europe | `apps/eu` | transithospitality.eu | `/`, `/partnerships` |
+| Asia-Pacific | `apps/asia` | transithospitality.asia | `/`, `/partnerships` |
+| India | `apps/in` | transithospitality.in | `/`, `/regions`, `/enquiries` |
+| India identity gateway | `apps/co-in` | transithospitality.co.in | `/` |
+| Enquiry API | `services/enquiry-api` | (backend service) | `POST /api/enquiry`, `GET /healthz` |
 
-The central directory links the four regional houses to their production
-domains (external links). Each regional app serves its own domain at `/` — no
+The central gateway links the four regional houses to their production domains
+(external links only). Each regional app serves its own domain at `/` — no
 route prefixes, no host-based rewrites. See `docs/MIGRATION.md` for the
-complete source-to-destination migration map and the design-preservation rules.
+migration map and `docs/DEPLOYMENT.md` for the deployment runbook.
 
-## Develop
+## Run any project locally
+
+Each project owns its own `package.json` and dependencies. Work inside the
+project folder only:
 
 ```bash
+cd apps/eu          # or apps/asia, apps/in, apps/co-in, apps/constellation
 npm install
-npm run dev:in              # one app, with hot reload
-npm run dev:enquiry-api     # the standalone enquiry service (localhost:8787)
+npm run dev         # hot-reload dev server
 ```
 
-## Build independently
-
-Every app builds on its own:
+## Build any project
 
 ```bash
-npm run build:constellation
-npm run build:eu
-npm run build:asia
-npm run build:in
-npm run build:co-in
+cd apps/eu
+npm run build       # emits .next/standalone (self-contained server bundle)
+npm run start
 ```
 
-Each build emits `.next/standalone` (self-contained server bundle) plus the
-regular `next start` output.
+## Deploy projects one by one
+
+Every folder is deployable on its own — nothing outside the folder is needed:
+
+- **Vercel:** import this repository once, then create one project per folder
+  and set each project's **Root Directory** to e.g. `apps/eu`. Deploy each
+  project independently.
+- **Any other host:** upload/copy the single project folder (e.g. `apps/asia`),
+  run `npm install && npm run build` inside it, and serve `.next/standalone`
+  with `node .next/standalone/server.js`.
+
+Shared brand code (wordmark, brand constants) is vendored into each app at
+`src/brand/brand.tsx` so no folder depends on anything outside itself.
 
 ## Enquiry forms
 
