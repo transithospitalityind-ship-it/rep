@@ -1,0 +1,1370 @@
+/* ============================================================
+   THE HOUSE OF TRANSIT — site stylesheet
+   A signature section of the global house (transithospitality.com).
+
+   Colour theory (ecosystem blueprint):
+     ~70% shared architectural foundation  — ivory / charcoal / stone
+     ~20% destination identity             — six controlled accents
+     ~10% illumination                     — champagne gold, hover light
+
+   Accessibility notes:
+     - Colour is never the only identifier of a domain: every room and
+       wing carries its name, purpose label, motif, description and link.
+     - Small accent text uses darkened variants verified >= 4.5:1 on the
+       foundation surfaces; raw champagne gold (2.0:1 on ivory) is used
+       only decoratively — keylines, illumination, fills — never as the
+       sole carrier of meaning, and never as small text on light ground.
+     - prefers-reduced-motion receives a fully static page.
+   ============================================================ */
+
+/* ---------- 1. Tokens ---------- */
+
+.house-root {
+  --house-ivory: #f4f1ea;
+  --house-white: #fcfbf8;
+  --house-ink: #242a27;
+  --house-ink-soft: #4a463c;
+  --house-stone: #dad3c6;
+  --house-stone-deep: #b9b0a0;
+  --house-gold: #cba655;
+  --house-gold-deep: #7e611f;
+
+  --house-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: var(--house-ivory);
+  color: var(--house-ink);
+  font-family: var(--hh-text), 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.house-root ::selection {
+  background: var(--house-ink);
+  color: var(--house-ivory);
+}
+
+.house-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-inline: clamp(20px, 5vw, 56px);
+}
+
+/* ---------- 2. A11y: skip link & focus ---------- */
+
+.house-skip {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 50;
+  background: var(--house-ink);
+  color: var(--house-ivory);
+  font-family: var(--hh-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  padding: 10px 16px;
+  transition: top 0.2s var(--house-ease);
+}
+
+.house-skip:focus-visible {
+  top: 12px;
+}
+
+.house-root a:focus-visible,
+.house-root button:focus-visible,
+.house-root [tabindex]:focus-visible {
+  outline: 2px solid var(--house-ink);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* ---------- 3. Header ---------- */
+
+.house-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--house-stone);
+  padding: 20px clamp(20px, 5vw, 56px);
+}
+
+.house-head__brand .brandmark {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.house-head__brand .brandmark__name {
+  font-family: var(--hh-display), Georgia, serif;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: var(--house-ink);
+}
+
+.house-head__brand .brandmark__descriptor {
+  font-family: var(--hh-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 34px);
+}
+
+.house-nav a {
+  font-family: var(--hh-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+  text-decoration: none;
+  position: relative;
+  padding-bottom: 3px;
+}
+
+.house-nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--house-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--house-ease);
+}
+
+.house-nav a:hover::after,
+.house-nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.house-nav a:hover,
+.house-nav a:focus-visible {
+  color: var(--house-ink);
+}
+
+@media (max-width: 860px) {
+  .house-nav a[data-optional] {
+    display: none;
+  }
+}
+
+/* ---------- 4. Reveal & draw system ---------- */
+
+.house-reveal--js {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s var(--house-ease), transform 0.8s var(--house-ease);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.house-reveal--js.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.house-draw [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.house-draw.house-reveal--js [pathLength] {
+  stroke-dashoffset: 1;
+}
+
+.house-fade {
+  opacity: 1;
+  transition: opacity 0.9s var(--house-ease), fill-opacity 0.8s var(--house-ease);
+}
+
+.house-draw.house-reveal--js .house-fade {
+  opacity: 0;
+  transition: opacity 0.9s var(--house-ease), fill-opacity 0.8s var(--house-ease);
+  transition-delay: calc(var(--d, 0) * 120ms + 500ms);
+}
+
+.house-draw.house-reveal--js.is-in .house-fade {
+  opacity: 1;
+}
+
+/* motif fills — same choreography, plus a hover "light on" lift */
+.house-motif__fill {
+  opacity: 1;
+  transition: opacity 0.7s var(--house-ease), fill-opacity 0.5s var(--house-ease);
+}
+
+.house-draw.house-reveal--js .house-motif__fill {
+  opacity: 0;
+  transition-delay: calc(var(--d, 0) * 120ms + 500ms);
+}
+
+.house-draw.house-reveal--js.is-in .house-motif__fill {
+  opacity: 1;
+}
+
+.house-room:hover .house-motif__fill,
+.house-room:focus-visible .house-motif__fill,
+.house-wing:hover .house-motif__fill,
+.house-door:hover .house-motif__fill,
+.house-door:focus-visible .house-motif__fill {
+  fill-opacity: 0.72;
+}
+
+/* ---------- 5. Fill title (outline -> ink -> gold full stop) ---------- */
+
+.house-fill-title {
+  margin: 0;
+  font-family: var(--hh-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(44px, 7.2vw, 96px);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  color: var(--house-ink);
+  max-width: 18ch;
+}
+
+.house-fill-title.eng-house-dot,
+.house-fill-title .house-dot {
+  color: var(--house-gold);
+}
+
+.house-fill-title.house-fill-title--js {
+  color: transparent;
+  -webkit-text-stroke: 1.3px var(--house-ink);
+  background-image: linear-gradient(var(--house-ink), var(--house-ink));
+  background-repeat: no-repeat;
+  background-size: var(--fill, 100%) 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.house-fill-title.house-fill-title--js .house-dot {
+  color: transparent;
+  -webkit-text-stroke: 1.3px var(--house-gold);
+  background-image: linear-gradient(var(--house-gold), var(--house-gold));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-size 0.5s var(--house-ease) 0.15s;
+}
+
+.house-fill-title.house-fill-title--js.is-filled .house-dot {
+  background-size: 100% 100%;
+}
+
+/* ---------- 6. Kinetic rows ---------- */
+
+.house-kinetic__row {
+  overflow: hidden;
+  border-block: 1px solid var(--house-stone);
+  padding: 20px 0;
+  background: var(--house-white);
+}
+
+.house-kinetic__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.house-kinetic__seg {
+  white-space: nowrap;
+  font-family: var(--hh-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(26px, 4.2vw, 50px);
+  letter-spacing: 0.015em;
+}
+
+.house-kinetic__row--fill .house-kinetic__seg {
+  color: var(--house-ink);
+}
+
+.house-kinetic__row--outline .house-kinetic__seg {
+  color: transparent;
+  -webkit-text-stroke: 1.1px var(--house-ink);
+}
+
+.house-kinetic__row--gold .house-kinetic__seg {
+  color: var(--house-gold-deep);
+}
+
+.house-kinetic__sep {
+  color: var(--house-gold-deep);
+  -webkit-text-stroke: 0;
+}
+
+/* ---------- 7. Section rhythm ---------- */
+
+.house-section {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+.house-section--flush-top {
+  padding-top: 0;
+}
+
+.house-overline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 22px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--house-gold-deep);
+}
+
+.house-overline::after {
+  content: '';
+  flex: 0 0 64px;
+  height: 1px;
+  background: var(--house-gold);
+}
+
+.house-h2 {
+  margin: 0 0 18px;
+  font-family: var(--hh-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(30px, 4.4vw, 54px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  max-width: 24ch;
+}
+
+.house-lede {
+  margin: 0;
+  max-width: 620px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--house-ink-soft);
+}
+
+.house-note {
+  margin: 14px 0 0;
+  max-width: 620px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 11.5px;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: var(--house-ink-soft);
+}
+
+/* ---------- 8. Hero — The Entrance ---------- */
+
+.house-hero {
+  padding-block: clamp(64px, 9vw, 120px) clamp(40px, 6vw, 72px);
+}
+
+.house-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 0 0 26px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--house-gold-deep);
+}
+
+.house-hero__meta .house-hero__meta-rule {
+  width: 44px;
+  height: 1px;
+  background: var(--house-gold);
+  display: inline-block;
+}
+
+.house-hero__lede {
+  margin: 26px 0 0;
+  max-width: 640px;
+  font-size: clamp(16.5px, 1.6vw, 19px);
+  line-height: 1.75;
+  color: var(--house-ink-soft);
+}
+
+.house-facade-wrap {
+  margin-top: clamp(40px, 6vw, 72px);
+  border-block: 1px solid var(--house-stone);
+  padding-block: clamp(20px, 3vw, 40px);
+  color: var(--house-ink);
+}
+
+.house-facade {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.house-facade .house-fanlight {
+  transition: fill-opacity 0.7s var(--house-ease);
+}
+
+.house-facade-wrap:hover .house-fanlight {
+  fill-opacity: 0.9;
+}
+
+.house-facade-wrap:hover .house-panes {
+  fill-opacity: 0.34;
+}
+
+.house-facade-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 14px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-facade-caption a {
+  color: var(--house-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--house-gold);
+  padding-bottom: 2px;
+}
+
+.house-facade-caption a:hover,
+.house-facade-caption a:focus-visible {
+  color: var(--house-gold-deep);
+}
+
+/* ---------- 9. The Floorplan ---------- */
+
+.house-plan-wrap {
+  margin-top: clamp(36px, 5vw, 56px);
+}
+
+.house-plan {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: minmax(190px, auto) minmax(190px, auto) minmax(120px, auto);
+  border: 1.5px solid var(--house-ink);
+  background: var(--house-white);
+}
+
+.house-room {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 20px 16px;
+  border: 1px solid var(--house-stone);
+  margin: -0.5px;
+  text-decoration: none;
+  color: var(--house-ink);
+  background: var(--house-white);
+  position: relative;
+  transition: background 0.45s var(--house-ease), border-color 0.45s var(--house-ease);
+}
+
+.house-room:hover,
+.house-room:focus-visible {
+  background: var(--room-tint, var(--house-white));
+  border-color: var(--room-accent, var(--house-ink));
+  z-index: 2;
+}
+
+/* room placement — the courtyard plan */
+.house-room--com { grid-area: 1 / 2 / 2 / 4; }
+.house-room--services { grid-area: 1 / 4 / 2 / 5; }
+.house-room--in { grid-area: 2 / 4 / 3 / 5; }
+.house-room--asia { grid-area: 1 / 1 / 2 / 2; }
+.house-room--eu { grid-area: 2 / 1 / 3 / 2; }
+.house-room--coin { grid-area: 3 / 2 / 4 / 4; }
+
+.house-plan__arrival {
+  grid-area: 2 / 2 / 3 / 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 20px;
+  border: 1px solid var(--house-stone);
+  margin: -0.5px;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 10px,
+    rgba(218, 211, 198, 0.28) 10px 11px
+  );
+}
+
+.house-plan__arrival-name {
+  font-family: var(--hh-display), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(19px, 2vw, 25px);
+  color: var(--house-ink);
+  margin: 0;
+}
+
+.house-plan__arrival-label {
+  font-family: var(--hh-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--house-gold-deep);
+  margin: 0;
+}
+
+.house-plan__arrival-mark {
+  width: 34px;
+  height: 18px;
+  color: var(--house-ink-soft);
+}
+
+.house-room__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-room__head .house-room__no {
+  color: var(--room-text, var(--house-gold-deep));
+  font-weight: 500;
+}
+
+.house-room__motif {
+  width: 62px;
+  height: 62px;
+  color: var(--house-ink);
+  transition: color 0.45s var(--house-ease);
+  margin-top: 4px;
+}
+
+.house-room:hover .house-room__motif,
+.house-room:focus-visible .house-room__motif {
+  color: var(--room-accent, var(--house-ink));
+}
+
+.house-room__name {
+  font-family: var(--hh-display), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(18px, 1.8vw, 22px);
+  line-height: 1.25;
+  margin: 2px 0 0;
+}
+
+.house-room__domain {
+  font-family: var(--hh-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--house-ink-soft);
+}
+
+.house-room__cta {
+  margin-top: auto;
+  padding-top: 12px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-room:hover .house-room__cta,
+.house-room:focus-visible .house-room__cta {
+  color: var(--room-text, var(--house-ink));
+}
+
+/* decorative wall strips */
+.house-plan__wall {
+  border: 1px solid var(--house-stone);
+  margin: -0.5px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 7px,
+    var(--house-stone) 7px 8px
+  );
+  position: relative;
+}
+
+.house-plan__wall--west { grid-area: 3 / 1 / 4 / 2; }
+.house-plan__wall--east { grid-area: 3 / 4 / 4 / 5; }
+
+.house-plan__wall span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--house-ivory);
+  width: fit-content;
+  margin: auto;
+  padding: 2px 10px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  color: var(--house-stone-deep);
+  text-transform: uppercase;
+}
+
+/* plan annotations */
+.house-plan-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+/* ---------- 10. The Six Wings ---------- */
+
+.house-wings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4vw, 44px);
+  margin-top: clamp(40px, 5vw, 64px);
+}
+
+.house-wing {
+  background: var(--house-white);
+  border: 1px solid var(--house-stone);
+  padding: clamp(28px, 4.5vw, 60px);
+  display: grid;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+}
+
+.house-wing--grand {
+  border: 1.5px solid rgba(203, 166, 85, 0.6);
+  grid-template-columns: 1.08fr 0.92fr;
+}
+
+.house-wing--grand .house-wing__copy {
+  text-align: left;
+}
+
+.house-wing--split-a { grid-template-columns: 7fr 5fr; }
+.house-wing--split-b { grid-template-columns: 5fr 7fr; }
+
+.house-wing__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin: 0 0 16px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-wing__no {
+  font-family: var(--hh-display), Georgia, serif;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--room-text, var(--house-gold-deep));
+}
+
+.house-wing__compass {
+  border-left: 2px solid var(--room-accent, var(--house-gold));
+  padding-left: 10px;
+}
+
+.house-wing__name {
+  margin: 0 0 6px;
+  font-family: var(--hh-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.house-wing__role {
+  margin: 0 0 18px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--room-text, var(--house-gold-deep));
+}
+
+.house-wing__body {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--house-ink-soft);
+}
+
+.house-wing__cities {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(184, 111, 82, 0.4);
+  font-family: var(--hh-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #99512f;
+  max-width: fit-content;
+}
+
+.house-wing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 22px;
+  margin-top: 26px;
+}
+
+.house-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  border: 1.5px solid var(--house-ink);
+  padding: 15px 24px;
+  font-family: var(--hh-text), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--house-ink);
+  text-decoration: none;
+  background: transparent;
+  transition: background 0.4s var(--house-ease), color 0.4s var(--house-ease), border-color 0.4s var(--house-ease);
+}
+
+.house-cta::after {
+  content: '';
+  width: 26px;
+  height: 1.5px;
+  background: var(--room-accent, var(--house-gold));
+  transition: width 0.4s var(--house-ease);
+}
+
+.house-cta:hover,
+.house-cta:focus-visible {
+  background: var(--house-ink);
+  color: var(--house-ivory);
+  border-color: var(--house-ink);
+}
+
+.house-cta:hover::after,
+.house-cta:focus-visible::after {
+  width: 40px;
+  background: var(--house-gold);
+}
+
+.house-wing__domain {
+  font-family: var(--hh-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--house-ink-soft);
+}
+
+/* motif panel */
+.house-wing__figure {
+  border: 1px solid var(--house-stone);
+  padding: clamp(24px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  background: var(--house-ivory);
+  position: relative;
+}
+
+.house-wing__figure::before,
+.house-wing__figure::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--room-accent, var(--house-gold));
+  border-style: solid;
+}
+
+.house-wing__figure::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.house-wing__figure::after {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.house-wing__motif {
+  width: clamp(120px, 12vw, 170px);
+  height: auto;
+  color: var(--house-ink);
+  transition: color 0.5s var(--house-ease), transform 0.6s var(--house-ease);
+}
+
+.house-wing:hover .house-wing__motif {
+  color: var(--room-accent, var(--house-ink));
+  transform: translateY(-4px);
+}
+
+.house-wing__figcaption {
+  font-family: var(--hh-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+  text-align: center;
+}
+
+.house-wing__figcaption strong {
+  display: block;
+  font-family: var(--hh-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--house-ink);
+  margin-bottom: 4px;
+}
+
+/* ---------- 11. The Frieze (plates) ---------- */
+
+.house-frieze {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: clamp(36px, 5vw, 56px);
+}
+
+.house-plate {
+  border: 1px solid var(--house-stone);
+  background: var(--house-white);
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.4s var(--house-ease), background 0.4s var(--house-ease);
+}
+
+.house-plate:hover,
+.house-plate:focus-within {
+  border-color: var(--house-gold);
+  background: var(--house-ivory);
+}
+
+.house-plate__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--house-gold-deep);
+}
+
+.house-plate-art {
+  width: 100%;
+  height: auto;
+  color: var(--house-ink);
+}
+
+.house-plate:hover .house-motif__fill,
+.house-plate:hover .house-fade {
+  opacity: 1;
+}
+
+.house-plate:hover .house-fade {
+  fill-opacity: 0.85;
+}
+
+.house-plate__name {
+  margin: 0;
+  font-family: var(--hh-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.house-plate__line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--house-ink-soft);
+}
+
+/* ---------- 12. The Architecture (philosophy & composition) ---------- */
+
+.house-tenet {
+  margin-top: clamp(40px, 6vw, 64px);
+  border-top: 1.5px solid var(--house-ink);
+}
+
+.house-tenet__row {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  align-items: baseline;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--house-stone);
+}
+
+.house-tenet__who {
+  font-family: var(--hh-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--house-gold-deep);
+}
+
+.house-tenet__line {
+  margin: 0;
+  font-family: var(--hh-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(22px, 2.8vw, 34px);
+  line-height: 1.25;
+}
+
+.house-comp {
+  margin-top: clamp(44px, 6vw, 72px);
+}
+
+.house-comp__title {
+  margin: 0 0 14px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-comp__bar {
+  display: flex;
+  height: 58px;
+  border: 1.5px solid var(--house-ink);
+}
+
+.house-comp__foundation {
+  flex: 0 0 70%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--house-ivory) 0 13px,
+    var(--house-stone) 13px 14px
+  );
+}
+
+.house-comp__identity {
+  flex: 0 0 20%;
+  display: flex;
+}
+
+.house-comp__identity span {
+  flex: 1;
+}
+
+.house-comp__illumination {
+  flex: 0 0 10%;
+  background: var(--house-gold);
+  position: relative;
+  overflow: hidden;
+}
+
+.house-comp__illumination::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 42%, rgba(252, 251, 248, 0.75) 50%, transparent 58%);
+}
+
+.house-comp__labels {
+  display: grid;
+  grid-template-columns: 7fr 2fr 1fr;
+  gap: 12px;
+  padding-top: 12px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 10.5px;
+  line-height: 1.65;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-comp__labels strong {
+  color: var(--house-ink);
+  font-weight: 500;
+}
+
+.house-comp__labels .house-comp__label-10 {
+  text-align: right;
+}
+
+/* ---------- 13. The Threshold ---------- */
+
+.house-threshold {
+  text-align: center;
+}
+
+.house-threshold .house-overline {
+  justify-content: center;
+}
+
+.house-threshold .house-overline::after {
+  display: none;
+}
+
+.house-threshold .house-h2 {
+  margin-inline: auto;
+}
+
+.house-threshold .house-lede {
+  margin-inline: auto;
+}
+
+.house-corridor {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border: 1.5px solid var(--house-ink);
+  margin-top: clamp(44px, 6vw, 64px);
+  background: var(--house-white);
+  text-align: left;
+}
+
+.house-door {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 20px;
+  border-left: 1px solid var(--house-stone);
+  text-decoration: none;
+  color: var(--house-ink);
+  transition: background 0.4s var(--house-ease);
+}
+
+.house-door:first-child {
+  border-left: 0;
+}
+
+.house-door:hover,
+.house-door:focus-visible {
+  background: var(--room-tint, var(--house-ivory));
+}
+
+.house-door__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--room-accent, var(--house-gold));
+  border: 1px solid rgba(36, 42, 39, 0.35);
+}
+
+.house-door__domain {
+  font-family: var(--hh-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--house-ink-soft);
+}
+
+.house-door__name {
+  font-family: var(--hh-display), Georgia, serif;
+  font-weight: 500;
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+
+.house-door__role {
+  margin-top: auto;
+  padding-top: 8px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-house-note {
+  margin: 26px auto 0;
+  max-width: 640px;
+  font-family: var(--hh-mono), monospace;
+  font-size: 11.5px;
+  line-height: 1.8;
+  letter-spacing: 0.05em;
+  color: var(--house-ink-soft);
+}
+
+/* ---------- 14. Footer ---------- */
+
+.house-foot {
+  border-top: 1.5px solid var(--house-ink);
+  margin-top: clamp(64px, 8vw, 104px);
+  background: var(--house-white);
+}
+
+.house-foot__inner {
+  padding-block: clamp(36px, 5vw, 56px) 26px;
+}
+
+.house-foot__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 2fr;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+
+.house-foot .brandmark {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.house-foot .brandmark__name {
+  font-family: var(--hh-display), Georgia, serif;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: var(--house-ink);
+}
+
+.house-foot .brandmark__descriptor {
+  font-family: var(--hh-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-foot__pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.house-foot__pillar .n {
+  font-family: var(--hh-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--house-gold-deep);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.house-foot__pillar .name {
+  font-family: var(--hh-display), Georgia, serif;
+  font-size: 15px;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.house-foot__pillar .line {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--house-ink-soft);
+  display: block;
+}
+
+.house-foot__legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid var(--house-stone);
+  font-family: var(--hh-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--house-ink-soft);
+}
+
+.house-foot__legal a {
+  color: var(--house-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--house-gold);
+  padding-bottom: 1px;
+}
+
+.house-foot__legal a:hover,
+.house-foot__legal a:focus-visible {
+  color: var(--house-gold-deep);
+}
+
+/* ---------- 15. Responsive ---------- */
+
+@media (max-width: 1020px) {
+  .house-frieze {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .house-wing--grand,
+  .house-wing--split-a,
+  .house-wing--split-b {
+    grid-template-columns: 1fr;
+  }
+
+  .house-wing--split-b .house-wing__figure {
+    order: -1;
+  }
+
+  .house-foot__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .house-tenet__row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 20px 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .house-plan {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: minmax(168px, auto);
+  }
+
+  /* narrow rooms: let the compass label and domain wrap instead of clipping */
+  .house-room__head {
+    gap: 6px;
+  }
+
+  .house-room__head span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  .house-room__domain,
+  .house-door__domain {
+    overflow-wrap: anywhere;
+  }
+
+  .house-door__domain {
+    font-size: 9.5px;
+  }
+
+  .house-room--com { grid-area: 1 / 1 / 2 / 3; }
+  .house-room--services { grid-area: 2 / 1 / 3 / 2; }
+  .house-room--in { grid-area: 2 / 2 / 3 / 3; }
+  .house-room--asia { grid-area: 3 / 1 / 4 / 2; }
+  .house-room--eu { grid-area: 3 / 2 / 4 / 3; }
+  .house-room--coin { grid-area: 4 / 1 / 5 / 3; }
+
+  .house-plan__arrival { grid-area: 5 / 1 / 6 / 3; }
+  .house-plan__wall { display: none; }
+
+  .house-frieze {
+    grid-template-columns: 1fr;
+  }
+
+  .house-corridor {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .house-door {
+    border-left: 0;
+  }
+
+  .house-door:nth-child(2n) {
+    border-left: 1px solid var(--house-stone);
+  }
+
+  .house-door:nth-child(n + 3) {
+    border-top: 1px solid var(--house-stone);
+  }
+
+  .house-foot__pillars {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .house-comp__bar {
+    height: 44px;
+  }
+
+  .house-comp__labels {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .house-comp__labels .house-comp__label-10 {
+    text-align: left;
+  }
+
+  .house-nav {
+    gap: 12px;
+  }
+}
+
+/* ---------- 16. Motion discipline ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.house-root) {
+    scroll-behavior: smooth;
+  }
+
+  .house-wing,
+  .house-room,
+  .house-plate {
+    scroll-margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house-root *,
+  .house-root *::before,
+  .house-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .house-reveal--js {
+    opacity: 1;
+    transform: none;
+  }
+
+  .house-draw.house-reveal--js [pathLength] {
+    stroke-dashoffset: 0;
+  }
+
+  .house-draw.house-reveal--js .house-fade {
+    opacity: 1;
+  }
+
+  .house-fill-title.house-fill-title--js {
+    color: var(--house-ink);
+    -webkit-text-stroke: 0;
+    background: none;
+  }
+
+  .house-fill-title.house-fill-title--js .house-dot {
+    color: var(--house-gold);
+    -webkit-text-stroke: 0;
+    background: none;
+  }
+
+  .house-motif__fill,
+  .house-fade {
+    opacity: 1 !important;
+  }
+}
