@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BRAND } from '@transit/brand';
+import { BRAND } from '../brand/brand';
 import '@/sites/coin/site.css';
 
 /**

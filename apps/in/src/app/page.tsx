@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BRAND, PILLARS, SIX_OPERATING_PILLARS } from '@transit/brand';
+import { BRAND, PILLARS, SIX_OPERATING_PILLARS } from '../brand/brand';
 import InNav from '@/sites/in/components/Nav';
 import InFooter from '@/sites/in/components/Footer';
 import ShiftClock from '@/sites/in/components/ShiftClock';

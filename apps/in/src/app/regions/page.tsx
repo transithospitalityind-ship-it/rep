@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SIX_OPERATING_PILLARS } from '@transit/brand';
+import { SIX_OPERATING_PILLARS } from '../../brand/brand';
 import InNav from '@/sites/in/components/Nav';
 import InFooter from '@/sites/in/components/Footer';
 

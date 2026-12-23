@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BRAND, PILLARS, Wordmark } from '@transit/brand';
+import { BRAND, PILLARS, Wordmark } from '../../../brand/brand';
 
 const PAGES = [
   { no: '01', href: '/', label: 'TRANSIT INDIA' },

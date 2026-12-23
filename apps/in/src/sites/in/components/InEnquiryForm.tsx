@@ -6,7 +6,7 @@ import { useState } from 'react';
 // configured (standalone service), same-origin bundled route otherwise.
 const ENQUIRY_BASE = (process.env.NEXT_PUBLIC_ENQUIRY_API_URL ?? '').replace(/\/+$/, '');
 import type { ChangeEvent, FormEvent } from 'react';
-import { SIX_OPERATING_PILLARS } from '@transit/brand';
+import { SIX_OPERATING_PILLARS } from '../../../brand/brand';
 import { CITY_OPTIONS, IN_CITY_SLUGS, type InCitySlug } from '@/sites/in/cities';
 
 /**
