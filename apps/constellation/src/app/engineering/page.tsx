@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { BRAND, PILLARS, Wordmark } from '@transit/brand';
+import { BRAND, PILLARS, Wordmark } from '../../brand/brand';
 import Reveal from '@/sites/engineering/components/Reveal';
 import { drawDelay } from '@/sites/engineering/components/draw';
 import KineticRow from '@/sites/engineering/components/KineticRow';
