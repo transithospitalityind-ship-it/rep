@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  transpilePackages: ['@transit/brand'],
   /**
    * Self-contained production output — `next build` emits .next/standalone
    * (server.js + traced production node_modules), used for deployment.
