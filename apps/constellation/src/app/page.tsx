@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BRAND } from '@transit/brand';
+import { BRAND } from '../brand/brand';
 import './index.css';
 
 const HOUSES = [

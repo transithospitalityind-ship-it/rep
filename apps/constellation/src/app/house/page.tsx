@@ -1,5 +1,5 @@
 import type { ComponentType, CSSProperties } from 'react';
-import { BRAND, PILLARS, SIX_OPERATING_PILLARS, Wordmark } from '@transit/brand';
+import { BRAND, PILLARS, SIX_OPERATING_PILLARS, Wordmark } from '../../brand/brand';
 import Reveal from '@/sites/house/components/Reveal';
 import KineticRow from '@/sites/house/components/KineticRow';
 import FillTitle from '@/sites/house/components/FillTitle';
