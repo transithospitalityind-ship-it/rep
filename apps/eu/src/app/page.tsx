@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BRAND, PILLARS, SIX_OPERATING_PILLARS } from '@transit/brand';
+import { BRAND, PILLARS, SIX_OPERATING_PILLARS } from '../brand/brand';
 import { EuFrame } from '@/sites/eu/components/Frame';
 
 export const metadata: Metadata = {

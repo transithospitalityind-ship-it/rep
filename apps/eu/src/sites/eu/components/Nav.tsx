@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BRAND, Wordmark } from '@transit/brand';
+import { BRAND, Wordmark } from '../../../brand/brand';
 
 export type EuNavKey = 'overview' | 'partnerships';
 

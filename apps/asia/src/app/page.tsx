@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BRAND, PILLARS, SIX_OPERATING_PILLARS } from '@transit/brand';
+import { BRAND, PILLARS, SIX_OPERATING_PILLARS } from '../brand/brand';
 import AsiaNav from '@/sites/asia/components/Nav';
 import AsiaFooter from '@/sites/asia/components/Footer';
 import AsiaCtaBand from '@/sites/asia/components/CtaBand';

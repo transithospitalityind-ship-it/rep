@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BRAND, PILLARS, Wordmark } from '@transit/brand';
+import { BRAND, PILLARS, Wordmark } from '../../../brand/brand';
 import HorizonRule from '@/sites/asia/components/HorizonRule';
 
 /**

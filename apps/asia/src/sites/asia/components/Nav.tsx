@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Wordmark } from '@transit/brand';
+import { Wordmark } from '../../../brand/brand';
 
 type NavItem = {
   id: string;
