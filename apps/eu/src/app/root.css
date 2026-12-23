@@ -1,0 +1,19 @@
+/* Root shell — every house owns its own design system; this file only
+   guarantees a sane baseline so no house inherits another's styles. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
