@@ -1,82 +1,60 @@
 # TRANSIT Constellation — Deployment Guide
 
-Five independent Next.js applications, one per production domain. Each app
-builds, runs and deploys on its own. Nothing here executes a deployment or
-changes DNS — those steps are pending owner approval.
+Five independent Next.js applications, one per production domain. Nothing in
+this repository performs a deployment or a DNS change — those steps require
+the owner's explicit approval.
 
-## App → domain mapping
+| App | Package | Production domain | Routes |
+|---|---|---|---|
+| `apps/constellation` | @transit/constellation | transithospitality.com | `/`, `/house`, `/engineering` |
+| `apps/eu` | @transit/eu | transithospitality.eu | `/`, `/partnerships` |
+| `apps/asia` | @transit/asia | transithospitality.asia | `/`, `/partnerships` |
+| `apps/in` | @transit/in | transithospitality.in | `/`, `/regions`, `/enquiries` |
+| `apps/co-in` | @transit/co-in | transithospitality.co.in | `/` |
 
-| App                     | Package                  | Production domain          | Routes                                  |
-| ----------------------- | ------------------------ | -------------------------- | --------------------------------------- |
-| `apps/constellation`    | `@transit/constellation` | transithospitality.com     | `/`, `/house`, `/engineering`           |
-| `apps/eu`               | `@transit/eu`            | transithospitality.eu      | `/`, `/partnerships`                    |
-| `apps/asia`             | `@transit/asia`          | transithospitality.asia    | `/`, `/partnerships`                    |
-| `apps/in`               | `@transit/in`            | transithospitality.in      | `/`, `/regions`, `/enquiries`           |
-| `apps/co-in`            | `@transit/co-in`         | transithospitality.co.in   | `/`                                     |
-
-The central directory (`apps/constellation`) links the four regional cards to
-the four regional production domains as external links. Each regional app
-serves its own domain directly at `/` — no route prefixes, no cross-app
-rewrites, no host-based proxy.
+The central directory (constellation) links the four regional cards to the
+four production domains as external links; each regional app serves its own
+domain at `/`. No host-based proxy exists any more — one deployment per app.
 
 ## Option A — Vercel (per-app projects)
 
-1. Import this repository once.
-2. Create one Vercel project per app with **Root Directory** set to
-   `apps/<name>` (each app contains a `vercel.json` declaring the Next.js
-   framework preset).
-3. Attach the production domain from the table above to its project; Vercel
-   provisions SSL automatically once DNS is approved and pointed.
-4. Set the environment variables below per project.
+1. Import the repository once.
+2. Create five projects, each with **Root Directory** `apps/<name>`; the
+   `vercel.json` in every app pins the Next.js framework preset.
+3. Attach the production domain from the table above to its project; SSL is
+   provisioned by the platform once DNS is approved.
+4. Environment variables per project (see each app's `.env.example`):
+   `NEXT_PUBLIC_ENQUIRY_API_URL` (eu/asia/in) — absolute base of the enquiry
+   service; unset falls back to the app's own bundled `/api/enquiry` route.
 
-## Option B — Self-hosted Node (current preview style)
+## Option B — Node server (standalone output)
+
+Every app emits a self-contained bundle (`output: 'standalone'`):
 
 ```bash
-npm ci                     # workspace install at repo root
-npm run build -w @transit/eu        # build one app
-PORT=3000 npm run start -w @transit/eu   # serve it
+npm install
+npm run build:in
+node apps/in/.next/standalone/server.js   # PORT + HOSTNAME env
 ```
 
-Every app also emits a self-contained bundle at
-`apps/<name>/.next/standalone` (see `next.config.mjs`, `output: 'standalone'`):
-copy `server.js` + `.next/static` + `public` assets and run
-`node server.js` with `PORT` set.
+Each app also ships a `Dockerfile` (build from the repo root:
+`docker build -f apps/<name>/Dockerfile -t transit-<name> .`).
 
-## Environment variables
+## Option C — Enquiry service
 
-| Variable                        | Scope            | Required | Purpose                                                                 |
-| ------------------------------- | ---------------- | -------- | ----------------------------------------------------------------------- |
-| `NEXT_PUBLIC_ENQUIRY_API_URL`   | eu / asia / in   | no       | Point the three partnership/enquiry forms at a separately deployed enquiry service. When unset, forms POST to the same-origin `/api/enquiry` route bundled in that app. |
-| `PORT`                          | self-hosted      | no       | Listen port for `next start` / `server.js`.                              |
+```bash
+npm run dev:enquiry-api        # or: npm run start:enquiry-api
+```
 
-No other environment variables are read by application code. No secrets are
-committed; server-side secrets belong only in the deployment platform's env
-store.
+`services/enquiry-api` is a standalone Node service implementing the exact
+enquiry contract. Configure `ALLOWED_ORIGINS` (the four regional origins),
+`ENQUIRY_STORE_DRIVER` (`file` | `sqlite` | `postgres`), and — for serverless
+targets — a `DATABASE_URL` so submissions survive ephemeral filesystems.
+Set `NEXT_PUBLIC_ENQUIRY_API_URL` on each regional app to point its forms at
+this service. Secrets live only in the service's server-side environment.
 
-## Enquiry API notes (eu / asia / in)
-
-Each of the three apps bundles its own `src/app/api/enquiry/route.ts` —
-server-side validation, consent gate, honeypot + timing + rate-limit
-protection, and `TRC-…` reference numbers, byte-identical to the original
-monolith endpoint. Accepted submissions append one JSON line per enquiry to
-`<app cwd>/data/enquiries.jsonl`.
-
-Deployment requirements:
-
-- **Durable storage:** the JSONL file is instance-local. Before production
-  traffic, attach durable persistence (managed database, CRM webhook, or the
-  separately deployed enquiry service referenced by
-  `NEXT_PUBLIC_ENQUIRY_API_URL`). Do not rely on the local file on ephemeral
-  hosting.
-- **Rate limiting** is in-memory per instance (6 enquiries / 30 min / IP).
-  A multi-instance deployment should move this to the central enquiry service
-  or a shared store.
-- The endpoint sets no CORS headers — same-origin by default. A central
-  enquiry service must add explicit origin allow-listing for the four regional
-  domains.
-
-## Pending approvals (not executed)
+## Pending approvals (not executed by this migration)
 
 - DNS cutover for transithospitality.eu / .asia / .in / .co.in to the new
   regional deployments, and SSL issuance.
-- Any change to the live preview deployment.
+- Any change to the existing live preview deployment.
